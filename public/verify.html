@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KARE KOKU | QR Orijinallik Doğrulama</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080808;
+            --surface: #121212;
+            --surface-2: #191919;
+            --border: #262626;
+            --text: #f5f5f5;
+            --muted: #9a9a9a;
+            --gold: #CCA76A;
+            --gold-dim: rgba(204, 167, 106, 0.14);
+            --ok: #10b981;
+            --ok-bg: rgba(16, 185, 129, 0.12);
+            --warn: #f59e0b;
+            --warn-bg: rgba(245, 158, 11, 0.14);
+            --err: #ef4444;
+            --err-bg: rgba(239, 68, 68, 0.14);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at top center, rgba(204, 167, 106, 0.08), transparent 45%), var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px 48px;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-link {
+            text-decoration: none;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            font-size: 18px;
+        }
+
+        .brand-link span { color: var(--gold); }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .verify-shell {
+            width: 100%;
+            max-width: 640px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+
+        .page-kicker {
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+
+        .page-desc {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .manual-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .manual-input {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .manual-input:focus { border-color: var(--gold); }
+
+        .manual-btn {
+            background: var(--gold);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            padding: 0 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .manual-btn:hover { opacity: 0.9; }
+
+        .status-banner {
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .status-banner.ok {
+            background: var(--ok-bg);
+            border: 1px solid var(--ok);
+        }
+
+        .status-banner.warn {
+            background: var(--warn-bg);
+            border: 1px solid var(--warn);
+        }
+
+        .status-banner.err {
+            background: var(--err-bg);
+            border: 1px solid var(--err);
+        }
+
+        .status-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            flex-shrink: 0;
+            border: 1px solid currentColor;
+        }
+
+        .status-banner.ok .status-icon { color: var(--ok); }
+        .status-banner.warn .status-icon { color: var(--warn); }
+        .status-banner.err .status-icon { color: var(--err); }
+
+        .status-title {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .status-banner.ok .status-title { color: var(--ok); }
+        .status-banner.warn .status-title { color: var(--warn); }
+        .status-banner.err .status-title { color: var(--err); }
+
+        .status-msg {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        .product-hero {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .product-brand {
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .product-name {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .product-notes {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .spec-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .spec-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .spec-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .spec-value.mono {
+            font-family: monospace;
+            color: var(--gold);
+        }
+
+        .audit-foot {
+            border-top: 1px dashed var(--border);
+            padding-top: 16px;
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .loading-box {
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 560px) {
+            .verify-shell { padding: 24px 18px; }
+            .spec-grid { grid-template-columns: 1fr; }
+            .manual-form { flex-direction: column; }
+            .manual-btn { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <a href="index.html" class="brand-link">KARE<span>KOKU</span></a>
+        <a href="index.html" class="back-link">&larr; Mağazaya Dön</a>
+    </header>
+
+    <main class="verify-shell">
+        <div class="page-kicker">Orijinallik &amp; Batch Doğrulama Sistemi</div>
+        <h1 class="page-title">Dekant Karekod Sorgulama</h1>
+        <p class="page-desc">
+            Her KareKoku dekant şişesi, doldurulduğu ana flakonun lot (batch) kaydına bağlı benzersiz 128-bit kriptografik karekod ile mühürlenir.
+        </p>
+
+        <form class="manual-form" id="manualForm">
+            <input type="text" id="tokenInput" class="manual-input" placeholder="32 karakterli doğrulama tokenını girin..." autocomplete="off">
+            <button type="submit" class="manual-btn">DOĞRULA</button>
+        </form>
+
+        <div id="resultArea">
+            <div class="loading-box">Doğrulama için şişe üzerindeki QR kodu okutun veya token kodunu girin.</div>
+        </div>
+    </main>
+
+    <script>
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDateTime(val) {
+            if (!val) return '—';
+            const d = new Date(val);
+            if (Number.isNaN(d.getTime())) return '—';
+            return d.toLocaleString('tr-TR', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function formatDateOnly(val) {
+            if (!val) return '—';
+            const d = new Date(val);
+            if (Number.isNaN(d.getTime())) return '—';
+            return d.toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        async function verifyToken(rawToken) {
+            const token = (rawToken || '').trim().toLowerCase();
+            const resultArea = document.getElementById('resultArea');
+            if (!token) {
+                resultArea.innerHTML = '<div class="loading-box">Lütfen geçerli bir doğrulama kodu girin.</div>';
+                return;
+            }
+
+            resultArea.innerHTML = '<div class="loading-box">Kriptografik kayıt sunucudan doğrulanıyor...</div>';
+
+            try {
+                const response = await fetch(`/api/qr/verify/${encodeURIComponent(token)}`);
+                const data = await response.json();
+
+                if (!response.ok || !data.gecerli) {
+                    resultArea.innerHTML = `
+                        <div class="status-banner err">
+                            <div class="status-icon" aria-hidden="true">&times;</div>
+                            <div>
+                                <div class="status-title">Kayıt Bulunamadı / Geçersiz Karekod</div>
+                                <div class="status-msg">${escapeHtml(data.hata || 'Bu karekod KareKoku veritabanında kayıtlı değildir.')}</div>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const isWarn = Boolean(data.tekrarliTaramaUyarisi);
+                const bannerClass = isWarn ? 'warn' : 'ok';
+                const bannerIcon = isWarn ? '!' : '✓';
+                const bannerTitle = isWarn
+                    ? `Tekrarlı Tarama Uyarısı (${data.taramaSayisi} Tarama)`
+                    : 'Orijinal KareKoku Ürünü Doğrulandı';
+
+                resultArea.innerHTML = `
+                    <div class="status-banner ${bannerClass}">
+                        <div class="status-icon">${bannerIcon}</div>
+                        <div>
+                            <div class="status-title">${escapeHtml(bannerTitle)}</div>
+                            <div class="status-msg">${escapeHtml(data.mesaj)}</div>
+                        </div>
+                    </div>
+
+                    <div class="product-hero">
+                        <div class="product-brand">${escapeHtml(data.urun.marka)} &bull; ${Number(data.urun.hacimMl)} ml Dekant</div>
+                        <div class="product-name">${escapeHtml(data.urun.ad)}</div>
+                        <div class="product-notes"><strong>Koku Notaları:</strong> ${escapeHtml(data.urun.notalar || 'Belirtilmemiş')}</div>
+                    </div>
+
+                    <div class="spec-grid">
+                        <div class="spec-card">
+                            <div class="spec-label">Ana Flakon Batch Kodu</div>
+                            <div class="spec-value mono">${escapeHtml(data.batch.batchKodu)}</div>
+                        </div>
+                        <div class="spec-card">
+                            <div class="spec-label">Tedarik Kaynağı</div>
+                            <div class="spec-value">${escapeHtml(data.batch.tedarikciAdi)}</div>
+                        </div>
+                        <div class="spec-card">
+                            <div class="spec-label">Steril Dolum Tarihi</div>
+                            <div class="spec-value">${escapeHtml(formatDateTime(data.dolumTarihi))}</div>
+                        </div>
+                        <div class="spec-card">
+                            <div class="spec-label">Ana Flakon Tedarik Tarihi</div>
+                            <div class="spec-value">${escapeHtml(formatDateOnly(data.batch.tedarikTarihi))}</div>
+                        </div>
+                        <div class="spec-card">
+                            <div class="spec-label">İlk Doğrulama Zamanı</div>
+                            <div class="spec-value">${escapeHtml(formatDateTime(data.ilkTaramaTarihi))}</div>
+                        </div>
+                        <div class="spec-card">
+                            <div class="spec-label">Toplam Tarama Sayısı</div>
+                            <div class="spec-value" style="color: ${isWarn ? 'var(--warn)' : 'var(--ok)'};">${Number(data.taramaSayisi)} kez</div>
+                        </div>
+                    </div>
+
+                    <div class="spec-card" style="margin-bottom: 18px;">
+                        <div class="spec-label">Dolum &amp; Orijinallik Notu</div>
+                        <div class="spec-value" style="font-weight: 500; color: var(--muted);">${escapeHtml(data.batch.orijinallikNotu)}</div>
+                    </div>
+
+                    <div class="audit-foot">
+                        <span>Sipariş Ref: <strong style="color: var(--text);">#${Number(data.siparisID)}</strong></span>
+                        <span>Token: <strong style="font-family: monospace; color: var(--gold);">${escapeHtml(data.token.slice(0, 12).toUpperCase())}…</strong></span>
+                    </div>
+                `;
+            } catch (err) {
+                resultArea.innerHTML = `
+                    <div class="status-banner err">
+                        <div class="status-icon" aria-hidden="true">&times;</div>
+                        <div>
+                            <div class="status-title">Bağlantı Hatası</div>
+                            <div class="status-msg">Doğrulama sunucusuna ulaşılamadı. Lütfen tekrar deneyin.</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('manualForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('tokenInput').value.trim();
+            if (val) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('token', val);
+                window.history.replaceState({}, '', url.toString());
+                verifyToken(val);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const urlToken = params.get('token');
+            if (urlToken) {
+                document.getElementById('tokenInput').value = urlToken;
+                verifyToken(urlToken);
+            }
+        });
+    </script>
+</body>
+</html>
