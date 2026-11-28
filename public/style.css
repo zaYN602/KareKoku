@@ -181,21 +181,6 @@ body.light-theme .site-logo {
     color: var(--active-theme);
 }
 
-/* Mobil Sol Navigasyon Çekmecesi */
-.drawer-left {
-    right: auto;
-    left: -340px;
-    width: 320px;
-    max-width: 85vw;
-    border-left: none;
-    border-right: 1px solid var(--border);
-}
-
-.drawer-left.open {
-    right: auto;
-    left: 0;
-}
-
 .mobile-nav-list {
     display: flex;
     flex-direction: column;
@@ -842,6 +827,31 @@ body.light-theme .card:hover {
     border-color: rgba(239, 68, 68, 0.5);
 }
 
+body.light-theme .fav-icon-btn {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: var(--border);
+    color: #555555;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+body.light-theme .fav-icon-btn.is-fav {
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.4);
+}
+
+.auth-inline-error {
+    display: none;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    color: #ef4444;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 14px;
+}
+
 .footer-link-btn {
     background: transparent;
     border: none;
@@ -976,19 +986,53 @@ body.light-theme .card:hover {
 .drawer {
     position: fixed;
     top: 0;
-    right: -400px;
+    right: 0;
     width: 400px;
+    max-width: 90vw;
     height: 100vh;
     background: var(--card);
     border-left: 1px solid var(--border);
     z-index: 2005;
     padding: 30px;
     overflow-y: auto;
-    transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.35s;
 }
 
 .drawer.open {
-    right: 0;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+}
+
+.pdp-reviews-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 40px;
+}
+
+.account-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Mobil Sol Navigasyon Çekmecesi (.drawer sonrası tanımlanır) */
+.drawer.drawer-left {
+    left: 0;
+    right: auto;
+    width: 320px;
+    max-width: 85vw;
+    border-left: none;
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+}
+
+.drawer.drawer-left.open {
+    transform: translateX(0);
 }
 
 .drawer-header {
@@ -1739,7 +1783,6 @@ body.dark-theme .search-bar.premium-search {
 
     .drawer {
         width: 85vw;
-        right: -85vw;
     }
 
     /* Hesabım Sayfası */
@@ -1753,6 +1796,12 @@ body.dark-theme .search-bar.premium-search {
 
     .account-content {
         min-height: 300px;
+    }
+
+    .pdp-reviews-grid,
+    .account-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 20px;
     }
 
     /* Footer */

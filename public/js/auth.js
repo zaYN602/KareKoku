@@ -1,9 +1,31 @@
 // --- MODALLAR VE GÜVENLİK ---
 window.toggleDrawer = function (id) { closeAllDrawers(); document.getElementById(id).classList.add('open'); document.getElementById('overlay').style.display = 'block'; };
 window.closeAllDrawers = function () { document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open')); document.getElementById('overlay').style.display = 'none'; if(document.getElementById('searchSuggestions')) document.getElementById('searchSuggestions').style.display = 'none'; };
-window.toggleLogin = function () { const m = document.getElementById('loginModal'); m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; };
+function setLoginError(msg) {
+    const box = document.getElementById('loginInlineError');
+    if (!box) return;
+    if (msg) {
+        box.textContent = msg;
+        box.style.display = 'block';
+    } else {
+        box.textContent = '';
+        box.style.display = 'none';
+    }
+}
+
+window.toggleLogin = function () {
+    const m = document.getElementById('loginModal');
+    const willOpen = m.style.display !== 'flex';
+    m.style.display = willOpen ? 'flex' : 'none';
+    setLoginError('');
+    if (willOpen) {
+        const emailInput = document.getElementById('loginEmail');
+        if (emailInput) setTimeout(() => emailInput.focus(), 30);
+    }
+};
 window.showToast = function (msg, isError = false) { const t = document.getElementById('toast'); t.innerText = msg; t.className = 'toast show' + (isError ? ' error' : ''); setTimeout(() => t.classList.remove('show'), 3000); };
 window.switchTab = function (tab) {
+    setLoginError('');
     document.getElementById('loginForm').style.display = 'none'; document.getElementById('registerForm').style.display = 'none'; document.getElementById('forgotForm').style.display = 'none'; if(document.getElementById('otpForm')) document.getElementById('otpForm').style.display = 'none'; document.getElementById('tabButtons').style.display = 'flex';
     if (tab === 'login') { document.getElementById('loginForm').style.display = 'block'; document.getElementById('tabLogin').style.background = 'var(--active-theme)'; document.getElementById('tabLogin').style.color = '#000'; document.getElementById('tabRegister').style.background = 'var(--bg)'; document.getElementById('tabRegister').style.color = 'var(--active-theme)';
     } else if (tab === 'register') { document.getElementById('registerForm').style.display = 'block'; document.getElementById('tabRegister').style.background = 'var(--active-theme)'; document.getElementById('tabRegister').style.color = '#000'; document.getElementById('tabLogin').style.background = 'var(--bg)'; document.getElementById('tabLogin').style.color = 'var(--active-theme)';
@@ -23,74 +45,98 @@ window.switchTab = function (tab) {
 };
 
 window.girisYap = async function() {
-    const email = document.getElementById('loginEmail').value.trim(); 
-    const sifre = document.getElementById('loginPass').value.trim();
-    
-    if(!email || !sifre) { showToast('Lütfen e-posta ve şifre girin!', true); return; }
-    
+    const emailInput = document.getElementById('loginEmail');
+    const passInput = document.getElementById('loginPass');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+    const email = emailInput ? emailInput.value.trim() : '';
+    const sifre = passInput ? passInput.value.trim() : '';
+
+    setLoginError('');
+    if (!email || !sifre) {
+        setLoginError('Lütfen e-posta ve şifre alanlarını doldurun.');
+        showToast('Lütfen e-posta ve şifre girin.', true);
+        return;
+    }
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'GİRİŞ YAPILIYOR...';
+    }
+
     try {
-        const response = await apiFetch(`${KareState.API_URL}/api/login`, { 
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' }, 
-            body: JSON.stringify({ email, sifre }) 
+        const response = await apiFetch(`${KareState.API_URL}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, sifre })
         });
         const data = await response.json();
-        
-        if (response.ok) { 
-            KareState.aktifKullanici = data.kullanici; 
+
+        if (response.ok) {
+            KareState.aktifKullanici = data.kullanici;
             KareState.aktifKullaniciID = data.id;
             KareState.aktifKullaniciEmail = data.email;
             KareState.aktifKullaniciMailOnayliMi = data.mailOnayliMi;
-            sessionStorage.setItem('kareUser', data.kullanici); 
-            sessionStorage.setItem('kareID', data.id); 
+            sessionStorage.setItem('kareUser', data.kullanici);
+            sessionStorage.setItem('kareID', data.id);
             sessionStorage.setItem('kareEmail', data.email);
             sessionStorage.setItem('kareMailOnayliMi', data.mailOnayliMi);
             sessionStorage.setItem('kareRol', data.rol);
             localStorage.setItem('kareToken', data.token);
-            
-            // YENİ: Favorileri çek
+
             try {
                 const favRes = await apiFetch(`${KareState.API_URL}/api/favoriler/${data.id}`);
                 if (favRes.ok) {
                     KareState.favoriler = await favRes.json();
                 }
-            } catch(e) {}
-            // Vitrini favorilerle tekrar render et (ikona yansıması için)
-            if(typeof window.renderProducts === 'function' && KareState.db.length > 0) window.renderProducts(KareState.db);
-            
-            if(document.getElementById('authBtn')) document.getElementById('authBtn').textContent = data.kullanici; 
-            
+            } catch (e) {}
+            if (typeof window.renderProducts === 'function' && KareState.db.length > 0) window.renderProducts(KareState.db);
 
-            toggleLogin(); 
+            if (document.getElementById('authBtn')) document.getElementById('authBtn').textContent = data.kullanici;
+            if (passInput) passInput.value = '';
+            setLoginError('');
+
+            toggleLogin();
             showToast('Giriş başarılı.');
 
-            if(document.getElementById('urunDetayView').style.display === 'block' && KareState.seciliPdpID) {
+            if (document.getElementById('urunDetayView').style.display === 'block' && KareState.seciliPdpID) {
                 const yorumForm = document.getElementById('pdpYorumFormu');
-                if(yorumForm) {
+                if (yorumForm) {
                     yorumForm.innerHTML = `
-                        <div style="font-size: 28px; cursor: pointer; margin-bottom: 15px; display: flex; gap: 8px;">
-                            <span id="formYildiz-1" onclick="yildizSec(1)" style="color: var(--active-theme);">★</span>
-                            <span id="formYildiz-2" onclick="yildizSec(2)" style="color: var(--active-theme);">★</span>
-                            <span id="formYildiz-3" onclick="yildizSec(3)" style="color: var(--active-theme);">★</span>
-                            <span id="formYildiz-4" onclick="yildizSec(4)" style="color: var(--active-theme);">★</span>
-                            <span id="formYildiz-5" onclick="yildizSec(5)" style="color: var(--active-theme);">★</span>
+                        <div style="font-size: 26px; margin-bottom: 15px; display: flex; gap: 6px;" role="radiogroup" aria-label="Puan Seçimi">
+                            <button type="button" id="formYildiz-1" onclick="yildizSec(1)" aria-label="1 yıldız" style="background:none; border:none; padding:2px; font-size:26px; cursor:pointer; color: var(--active-theme);">★</button>
+                            <button type="button" id="formYildiz-2" onclick="yildizSec(2)" aria-label="2 yıldız" style="background:none; border:none; padding:2px; font-size:26px; cursor:pointer; color: var(--active-theme);">★</button>
+                            <button type="button" id="formYildiz-3" onclick="yildizSec(3)" aria-label="3 yıldız" style="background:none; border:none; padding:2px; font-size:26px; cursor:pointer; color: var(--active-theme);">★</button>
+                            <button type="button" id="formYildiz-4" onclick="yildizSec(4)" aria-label="4 yıldız" style="background:none; border:none; padding:2px; font-size:26px; cursor:pointer; color: var(--active-theme);">★</button>
+                            <button type="button" id="formYildiz-5" onclick="yildizSec(5)" aria-label="5 yıldız" style="background:none; border:none; padding:2px; font-size:26px; cursor:pointer; color: var(--active-theme);">★</button>
                         </div>
                         <textarea id="yeniYorumMetniPdp" class="login-input" placeholder="Kokunun kalıcılığı, silajı ve notaları hakkında ne düşünüyorsunuz?" style="height: 80px; resize: none;"></textarea>
-                        <button class="login-submit" onclick="kaydetPdpYorum()">Yorumu Yayınla</button>
+                        <button type="button" class="login-submit" onclick="kaydetPdpYorum()">Yorumu Yayınla</button>
                     `;
                 }
             }
         } else {
+            const hataMesaji = data.hata || data.mesaj || 'E-posta veya şifre hatalı.';
             if (data.requireOtp) {
                 KareState.tempEmail = data.tempEmail || email;
-                showToast('❌ Hesabınız onaylanmamış! Lütfen kodu girin.', true);
+                showToast('Hesabınız onaylanmamış, lütfen doğrulama kodunu girin.', true);
                 switchTab('otp');
             } else {
-                showToast('❌ ' + (data.hata || data.mesaj), true); 
+                setLoginError(hataMesaji);
+                showToast(hataMesaji, true);
+                if (passInput) {
+                    passInput.focus();
+                    passInput.select();
+                }
             }
         }
-    } catch (err) { 
-        showToast("❌ Sunucuya bağlanılamadı!", true); 
+    } catch (err) {
+        setLoginError('Sunucuya bağlanılamadı. Lütfen tekrar deneyin.');
+        showToast('Sunucuya bağlanılamadı.', true);
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'GİRİŞ';
+        }
     }
 };
 

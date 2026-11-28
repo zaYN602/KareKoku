@@ -304,7 +304,7 @@ window.sandboxOdemeTamamla = async function(decision) {
         KareState.sepet = [];
         KareState.uygulananKupon = null;
         KareState.aktifOdemeOturumu = null;
-        localStorage.setItem('kareSepet', JSON.stringify(KareState.sepet));
+        sessionStorage.setItem('kareSepet', JSON.stringify(KareState.sepet));
         if (document.getElementById('sepetSayaci')) document.getElementById('sepetSayaci').innerText = "0";
         renderCart();
         siparisleriGetir();

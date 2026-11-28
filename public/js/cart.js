@@ -29,7 +29,7 @@ window.sepeteEkle = function (id, selectElId = null) {
     // Stok yeterliyse senin mevcut KareState.sepet mantığın tıkır tıkır çalışır:
     const m = KareState.sepet.find(i => String(i.id) === String(id) && i.ml === ml);
     if (m) m.adet += 1; else KareState.sepet.push({ id: p.id, ad: p.ad, marka: p.marka, ml: ml, fiyat: p.v[ml], adet: 1, gorsel: p.gorsel });
-    localStorage.setItem('kareSepet', JSON.stringify(KareState.sepet)); 
+    sessionStorage.setItem('kareSepet', JSON.stringify(KareState.sepet)); 
     renderCart(); showToast(`${p.ad} sepete eklendi!`);
 };
 
@@ -81,7 +81,7 @@ window.renderCart = function () {
     }
 };
 
-window.sepettenCikar = function(index) { KareState.sepet.splice(index, 1); localStorage.setItem('kareSepet', JSON.stringify(KareState.sepet)); renderCart(); };
+window.sepettenCikar = function(index) { KareState.sepet.splice(index, 1); sessionStorage.setItem('kareSepet', JSON.stringify(KareState.sepet)); renderCart(); };
 
 window.sepetMiktarDegistir = function(index, degisim) {
     const item = KareState.sepet[index];
@@ -100,7 +100,7 @@ window.sepetMiktarDegistir = function(index, degisim) {
     }
     item.adet += degisim;
     if(item.adet <= 0) KareState.sepet.splice(index, 1);
-    localStorage.setItem('kareSepet', JSON.stringify(KareState.sepet));
+    sessionStorage.setItem('kareSepet', JSON.stringify(KareState.sepet));
     renderCart();
 };
 

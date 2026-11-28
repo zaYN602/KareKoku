@@ -160,7 +160,7 @@ window.pdpSepeteEkle = function() {
     const m = KareState.sepet.find(i => String(i.id) === String(KareState.seciliPdpID) && i.ml === ml);
     if (m) m.adet += 1;
     else KareState.sepet.push({ id: p.id, ad: p.ad, marka: p.marka, ml: ml, fiyat: p.v[ml], adet: 1, gorsel: p.gorsel });
-    localStorage.setItem('kareSepet', JSON.stringify(KareState.sepet));
+    sessionStorage.setItem('kareSepet', JSON.stringify(KareState.sepet));
     renderCart(); showToast(`${p.ad} sepete eklendi!`); toggleDrawer('cartDrawer');
 };
 
@@ -333,6 +333,7 @@ window.hesabiSil = async function() {
 
         if (response.ok) {
             localStorage.removeItem('kareKartlar');
+            sessionStorage.removeItem('kareSepet');
             localStorage.removeItem('kareSepet');
             KareState.sepet = [];
             renderCart();

@@ -5,9 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KARE KOKU | Premium Dekant Parfüm</title>
+    <link rel="icon" type="image/png" href="KareKokuLogo.png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;800;900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3.0">
+    <link rel="stylesheet" href="style.css?v=3.2">
     <script id="product-schema" type="application/ld+json"></script>
 
 </head>
@@ -211,7 +212,7 @@
 
                 <div id="tab-adreslerim" style="display: none;">
                     <h2 style="color: var(--active-theme); margin-bottom: 20px;">Adres Bilgilerim</h2>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="account-grid-2">
                         <div class="action-box" onclick="openAdresModal()">
                             <div style="font-size: 30px; color: var(--active-theme); margin-bottom: 10px;">+</div>
                             <strong style="color: var(--text);">Yeni Adres Ekle</strong>
@@ -328,7 +329,7 @@
         <div id="yorumlarSection" style="border-top: 1px solid var(--border); padding-top: 40px;">
             <h2 style="color: var(--text); font-size: 24px; font-weight: 800; margin-bottom: 30px;">Ürün Yorumu</h2>
 
-            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 40px;">
+            <div class="pdp-reviews-grid">
                 <div
                     style="background: var(--card); padding: 30px; border-radius: 8px; border: 1px solid var(--border); height: fit-content;">
                     <div id="pdpYorumOzeti"></div>
@@ -560,26 +561,27 @@
         </div>
     </div>
 
-    <div id="loginModal" class="login-overlay" onclick="if(event.target===this) toggleLogin()">
+    <div id="loginModal" class="login-overlay" onmousedown="this.dataset.downOnBackdrop = (event.target === this)" onclick="if(event.target===this && this.dataset.downOnBackdrop==='true') toggleLogin()">
         <div class="login-modal">
-            <button onclick="toggleLogin()"
+            <button type="button" onclick="toggleLogin()" aria-label="Giriş Penceresini Kapat"
                 style="position:absolute; top:15px; right:15px; background:none; border:none; color:var(--active-theme); font-size:24px; cursor:pointer;">&times;</button>
             <div id="tabButtons" style="display:flex; gap:10px; margin-bottom:25px;">
-                <button id="tabLogin" onclick="switchTab('login')"
+                <button type="button" id="tabLogin" onclick="switchTab('login')"
                     style="flex:1; padding:12px; background:var(--active-theme); color:#000; font-weight:800; border:none; cursor:pointer; border-radius:6px; font-family:var(--main-font);">GİRİŞ
                     YAP</button>
-                <button id="tabRegister" onclick="switchTab('register')"
+                <button type="button" id="tabRegister" onclick="switchTab('register')"
                     style="flex:1; padding:12px; background:var(--card); color:var(--active-theme); font-weight:800; border:1px solid var(--active-theme); cursor:pointer; border-radius:6px; font-family:var(--main-font);">KAYIT
                     OL</button>
             </div>
-            <div id="loginForm">
-                <input type="text" id="loginEmail" class="login-input" placeholder="E-Posta Adresi">
-                <input type="password" id="loginPass" class="login-input" placeholder="Şifre">
-                <div style="text-align: right; margin-top: -5px; margin-bottom: 15px;"><span
-                        style="color: var(--active-theme); font-size: 11px; cursor: pointer; font-weight: 600;"
-                        onclick="switchTab('forgot')">Şifremi Unuttum</span></div>
-                <button class="login-submit" onclick="girisYap()">GİRİŞ</button>
-            </div>
+            <form id="loginForm" onsubmit="event.preventDefault(); girisYap();">
+                <div id="loginInlineError" class="auth-inline-error" role="alert"></div>
+                <input type="email" id="loginEmail" class="login-input" placeholder="E-Posta Adresi" autocomplete="email">
+                <input type="password" id="loginPass" class="login-input" placeholder="Şifre" autocomplete="current-password">
+                <div style="text-align: right; margin-top: -5px; margin-bottom: 15px;"><button type="button"
+                        style="background:none; border:none; padding:0; color: var(--active-theme); font-size: 11px; cursor: pointer; font-weight: 600; font-family: var(--main-font);"
+                        onclick="switchTab('forgot')">Şifremi Unuttum</button></div>
+                <button type="submit" id="loginSubmitBtn" class="login-submit">GİRİŞ</button>
+            </form>
             <div id="registerForm" style="display:none;">
                 <input type="text" id="regName" class="login-input" placeholder="Ad Soyad">
                 <input type="text" id="regEmail" class="login-input" placeholder="E-Posta Adresi">
@@ -732,7 +734,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script type="module" src="js/main.js?v=3.4"></script>
+    <script type="module" src="js/main.js?v=3.6"></script>
 
 </body>
 

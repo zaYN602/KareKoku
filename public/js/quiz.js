@@ -71,6 +71,6 @@ window.quizSepeteEkle = function(id) {
 
     const m = KareState.sepet.find(i => String(i.id) === String(id) && i.ml === ml);
     if (m) m.adet += 1; else KareState.sepet.push({ id: p.id, ad: p.ad, marka: p.marka, ml: ml, fiyat: p.v[ml], adet: 1, gorsel: p.gorsel });
-    localStorage.setItem('kareSepet', JSON.stringify(KareState.sepet)); renderCart(); showToast(`${p.ad} sepete eklendi!`);
+    sessionStorage.setItem('kareSepet', JSON.stringify(KareState.sepet)); renderCart(); showToast(`${p.ad} sepete eklendi!`);
 };
 

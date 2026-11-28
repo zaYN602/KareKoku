@@ -54,23 +54,26 @@ window.vitriniDoldur = async function() {
             "j'adore": { kat: "designer", cin: "kadin", img: "Dior J'adore.png" },
             "paradoxe": { kat: "designer", cin: "kadin", img: "Prada Paradoxe.PNG" }, 
             "donna born in roma": { kat: "designer", cin: "kadin", img: "Valentino Donna Born In Roma.PNG" }, 
-            "olympea": { kat: "designer", cin: "kadin", img: "Paco Rabanne Olympea.PNG" }
+            "olympea": { kat: "designer", cin: "kadin", img: "Paco Rabanne Olympea.PNG" },
+            "myrrh & tonka": { kat: "nis", cin: "unisex", img: null }
         };
+        const katalogKeys = Object.keys(katalog).sort((a, b) => b.length - a.length);
         
         KareState.db = sqlParfumler.map((urun) => {
-            let adKucuk = (urun.Ad || "").toLowerCase();
+            const parfumIdNum = Number(urun.ParfumID);
+            let adKucuk = (urun.Ad || "").toLowerCase().trim();
             let notalarKucuk = (urun.Notalar || "").toLowerCase();
             let atananKategori = "nis"; 
             let atananCinsiyet = "unisex"; 
             let resimAdi = `${urun.Marka} ${urun.Ad}.PNG`; 
 
-            for (let anahtar in katalog) {
-                if (adKucuk === anahtar || adKucuk.includes(anahtar)) {
-                    atananKategori = katalog[anahtar].kat;
-                    atananCinsiyet = katalog[anahtar].cin;
-                    if (katalog[anahtar].img) resimAdi = katalog[anahtar].img;
-                    break;
-                }
+            const matchedKey = Object.prototype.hasOwnProperty.call(katalog, adKucuk)
+                ? adKucuk
+                : katalogKeys.find(k => adKucuk.includes(k));
+            if (matchedKey) {
+                atananKategori = katalog[matchedKey].kat;
+                atananCinsiyet = katalog[matchedKey].cin;
+                resimAdi = katalog[matchedKey].img;
             }
 
             // 🚨 YBS KOKU MOTORU GÜNCELLEMESİ (Hiyerarşik Tarama - Naxos Hatası Çözümü)
@@ -97,9 +100,10 @@ window.vitriniDoldur = async function() {
             }
 
             return {
-                id: urun.ParfumID, marka: urun.Marka, ad: urun.Ad,
+                id: parfumIdNum, marka: urun.Marka, ad: urun.Ad,
                 kategori: atananKategori, cinsiyet: atananCinsiyet, koku: tahminKoku,
-                gorsel: `parfüm RESİM/${resimAdi}`, notalar: urun.Notalar || "Özel İmza Notalar",
+                gorsel: resimAdi ? `parfüm RESİM/${resimAdi}` : KareState.fallbackImg,
+                notalar: urun.Notalar || "Özel İmza Notalar",
                 v: fiyatlar,
                 kalanStok: parseFloat(urun.Kalan_Stok_ml) || 0
             };
@@ -149,7 +153,7 @@ window.renderProducts = function(liste) {
         let ilkFiyat = mlKeys.length > 0 ? p.v[mlKeys[0]] : 0;
         let themeClass = p.kategori === 'designer' ? 'designer' : 'nis';
 
-        const isFav = KareState.favoriler && KareState.favoriler.includes(p.id);
+        const isFav = Array.isArray(KareState.favoriler) && KareState.favoriler.includes(Number(p.id));
         grid.insertAdjacentHTML('beforeend', `
             <div class="card ${themeClass}" style="animation-delay: ${index * 0.05}s; position: relative;">
                 <button type="button" class="fav-icon-btn ${isFav ? 'is-fav' : ''}" onclick="toggleFavori('${p.id}')" id="fav-${p.id}" aria-label="${isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${isFav ? '♥' : '♡'}</button>
@@ -268,10 +272,12 @@ window.aramaOnerileriGetir = function() {
 window.oneriSec = function(ad) { document.getElementById('searchInput').value = ad; document.getElementById('searchSuggestions').style.display = 'none'; filtreleriUygula(); };
 
 window.hizliKategoriSec = function(deger) {
+    if (typeof showView === 'function') showView('anaSayfaView');
     document.querySelectorAll('.custom-cb input').forEach(cb => cb.checked = false);
     const hedefCb = document.querySelector(`.custom-cb input[value="${deger}"]`);
     if(hedefCb) hedefCb.checked = true;
-    document.querySelector('.shop-main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const shopMain = document.querySelector('.shop-main');
+    if (shopMain) shopMain.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if(typeof filtreleriUygula === 'function') filtreleriUygula();
 };
 

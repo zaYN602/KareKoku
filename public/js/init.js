@@ -16,12 +16,27 @@ function initApp() {
         KareState.aktifKullaniciEmail = savedEmail;
         KareState.aktifKullaniciMailOnayliMi = savedMailOnayliMi === 'true' || savedMailOnayliMi === true;
         if(document.getElementById('authBtn')) document.getElementById('authBtn').textContent = KareState.aktifKullanici;
+        // Sayfa yenilendiğinde mevcut kullanıcının favorilerini yeniden yükle
+        apiFetch(`${KareState.API_URL}/api/favoriler/${savedID}`)
+            .then(r => r.ok ? r.json() : [])
+            .then(favs => {
+                KareState.favoriler = Array.isArray(favs) ? favs.map(Number) : [];
+                if (typeof window.renderProducts === 'function' && KareState.db.length > 0) window.renderProducts(KareState.db);
+            })
+            .catch(() => {});
     } else {
         if(document.getElementById('authBtn')) document.getElementById('authBtn').textContent = 'Giriş Yap / Üye Ol';
     }
 
-    const savedCart = localStorage.getItem('kareSepet');
-    if(savedCart) KareState.sepet = JSON.parse(savedCart);
+    // Eski oturumlardan kalma kalıcı localStorage sepetini temizle; sepet yalnızca aktif oturumda (sessionStorage) yaşar
+    localStorage.removeItem('kareSepet');
+    try {
+        const savedCart = sessionStorage.getItem('kareSepet');
+        KareState.sepet = savedCart ? JSON.parse(savedCart) : [];
+    } catch (e) {
+        KareState.sepet = [];
+        sessionStorage.removeItem('kareSepet');
+    }
     renderCart();
 
     vitriniDoldur();
@@ -138,7 +153,11 @@ window.cikisYap = async function() {
     sessionStorage.removeItem('kareEmail');
     sessionStorage.removeItem('kareMailOnayliMi');
     sessionStorage.removeItem('kareRol');
+    sessionStorage.removeItem('kareSepet');
+    localStorage.removeItem('kareSepet');
     localStorage.removeItem('kareToken');
+    KareState.sepet = [];
+    renderCart();
     KareState.aktifKullanici = null;
     KareState.aktifKullaniciID = null;
     KareState.aktifKullaniciEmail = null;
